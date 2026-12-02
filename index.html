@@ -161,7 +161,8 @@
   if (tg) { tg.ready(); tg.expand(); tg.setHeaderColor && tg.setHeaderColor('#04161a'); }
   const q = new URLSearchParams(location.search);
   const trial = q.get('trial') !== '0';
-  const TRIAL_DAYS = +(q.get('days') || 3), TRIAL_PRICE = +(q.get('tp') || 10);
+  const TRIAL_DAYS = +(q.get('days') || 2), TRIAL_PRICE = +(q.get('tp') ?? 0);
+  const FREE = TRIAL_PRICE <= 0;
   const T = [
     {k:'12m', m:12, p:1990, old:2989, label:'12 месяцев'},
     {k:'6m',  m:6,  p:1190, old:1494, label:'6 месяцев', hit:'Выбор большинства'},
@@ -169,6 +170,8 @@
   ];
   let sel = q.get('tariff') || '6m';
   const rub = n => n.toLocaleString('ru-RU') + ' ₽';
+  function trialWord(){ const n = TRIAL_DAYS % 100, d = n % 10;
+    return d === 1 && n !== 11 ? 'день' : d >= 2 && d <= 4 && (n < 12 || n > 14) ? 'дня' : 'дней'; }
   function draw(){
     document.getElementById('cards').innerHTML = T.map(t => `
       <div class="card ${t.k===sel?'on':''}" data-k="${t.k}">
@@ -181,12 +184,12 @@
       sel = c.dataset.k; tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged(); draw();
     });
     const t = T.find(x => x.k === sel);
-    document.getElementById('go').textContent = trial ? `Подключить за ${TRIAL_PRICE} ₽` : `Оплатить ${rub(t.p)}`;
-    const word = TRIAL_DAYS % 10 === 1 && TRIAL_DAYS !== 11 ? 'день' : TRIAL_DAYS < 5 ? 'дня' : 'дней';
+    document.getElementById('go').textContent = trial ? (FREE ? `Попробовать ${TRIAL_DAYS} ${trialWord()} бесплатно` : `Подключить за ${TRIAL_PRICE} ₽`) : `Оплатить ${rub(t.p)}`;
+    const word = trialWord();
     document.getElementById('foot').textContent = trial
-      ? `Через ${TRIAL_DAYS} ${word} — ${rub(t.p)} за ${t.label}`
+      ? (FREE ? `Без привязки карты. Потом — ${rub(t.p)} за ${t.label}` : `Через ${TRIAL_DAYS} ${word} — ${rub(t.p)} за ${t.label}`)
       : `${t.label} — ${rub(t.p)}`;
-    document.getElementById('payRuT').textContent = `Оплатить ${trial ? TRIAL_PRICE + ' ₽' : rub(t.p)}`;
+    document.getElementById('payRuT').textContent = (trial && FREE ? 'Активировать бесплатно' : `Оплатить ${trial ? TRIAL_PRICE + ' ₽' : rub(t.p)}`);
   }
   const sheet = document.getElementById('sheet'), bg = document.getElementById('sheetBg');
   const openSheet = on => { sheet.classList.toggle('on', on); bg.classList.toggle('on', on);
