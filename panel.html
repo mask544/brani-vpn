@@ -23,11 +23,11 @@
   .brand{display:flex;justify-content:center;margin:2px 0 14px}
   .brand-pill{display:flex;align-items:center;gap:9px;padding:8px 16px 8px 9px;border-radius:999px;background:var(--card);border:1px solid var(--line);
     font-weight:800;font-size:13px;letter-spacing:1.6px}
-  .brand-pill .logo{width:24px;height:24px;border-radius:50%;background:#000;border:1.5px solid var(--g);display:flex;align-items:center;justify-content:center;
-    font-size:12px;font-weight:800;letter-spacing:0;color:#fff;box-shadow:0 0 10px rgba(62,232,165,.35)}
+  .brand-pill .logo{width:26px;height:26px;display:block;filter:drop-shadow(0 0 6px rgba(62,232,165,.45))}
+  .brand-pill{letter-spacing:3px;padding:9px 20px 9px 12px}
   .userbar{display:flex;align-items:center;gap:12px;margin:0 2px 14px}
   .ava{width:38px;height:38px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
-  .ava i{width:10px;height:12px;border-radius:3px;background:var(--g);display:block;box-shadow:0 0 8px var(--g)}
+  .ava{color:var(--g);font-weight:800;font-size:16px;background:var(--g-dark);border-color:rgba(62,232,165,.3)}
   .userbar .nm{flex:1;line-height:1.25}.userbar .nm b{display:block;font-size:15px}.userbar .nm span{font-size:12.5px;color:var(--mut)}
   .icon-btn{width:38px;height:38px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--mut)}
 
@@ -71,6 +71,7 @@
   .plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
   .plan{background:var(--card-in);border:1.5px solid var(--line);border-radius:var(--r-in);padding:14px;cursor:pointer;min-height:118px;display:flex;flex-direction:column;transition:border-color .15s}
   .plan.on{border-color:var(--g);background:linear-gradient(180deg,#0f2a20,var(--card-in));box-shadow:0 0 0 1px rgba(62,232,165,.25) inset}
+  .plan:last-child:nth-child(odd){grid-column:span 2;min-height:96px}
   .plan .tag{align-self:flex-start;margin-bottom:6px}
   .plan .n{font-size:13px;color:var(--mut)}.plan .p{font-size:22px;font-weight:800;margin:6px 0 4px}
   .plan .pm{font-size:11.5px;color:var(--mut2);margin-top:auto}.plan s{color:var(--mut2)}
@@ -81,6 +82,11 @@
   .sum .kv{font-size:13px}.sum .tot{display:flex;justify-content:space-between;font-size:15px;font-weight:700;padding:10px 0 12px}
   .sum .tot b{font-size:18px}
   .plus{color:var(--g)!important}
+  .sum hr{border:0;border-top:1px solid var(--line);margin:6px 0 2px}
+  .chk{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--line);background:var(--card-in);display:flex;align-items:center;justify-content:center;cursor:pointer;color:transparent}
+  .chk.on{background:var(--g);border-color:var(--g);color:var(--g-txt)}
+  .chk svg{width:15px;height:15px;stroke-width:3}
+  .subbox{margin-top:12px}.subbox .h{font-size:18px;margin:8px 0 6px}
 
   /* баланс */
   .methods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -161,9 +167,9 @@
 </svg>
 
 <div class="wrap">
-  <div class="brand"><div class="brand-pill"><span class="logo">B</span>БРАНИ</div></div>
+  <div class="brand"><div class="brand-pill"><svg class="logo" viewBox="0 0 32 32" style="stroke:none"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3b35"/><stop offset="1" stop-color="#0b1210"/></linearGradient></defs><path d="M16 2 4 6.5v8.2C4 22.3 9.2 27.8 16 30c6.8-2.2 12-7.7 12-15.3V6.5z" fill="url(#lg)" stroke="#3ee8a5" stroke-width="1.2"/><text x="16" y="21" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="13" fill="#eafff6">Б</text></svg>БРАНИ</div></div>
   <div class="userbar">
-    <div class="ava"><i></i></div>
+    <div class="ava" id="ava">Б</div>
     <div class="nm"><b id="uname">Профиль</b><span id="uhandle"></span></div>
     <div class="icon-btn" id="supTop" title="Поддержка"><svg><use href="#i-head"/></svg></div>
   </div>
@@ -186,27 +192,20 @@
         <div class="go"><svg><use href="#i-arrow"/></svg></div>
       </div>
       <div class="inner" style="margin-top:12px">
-        <div class="cap">Мои устройства <span class="chip" id="devChip">до 2</span></div>
+        <div class="cap">Мои устройства <span class="chip" id="devChip">0 из 2</span></div>
         <p class="sub" style="margin-top:8px" id="devText">Пока ничего не подключено. Нажмите «Подключить новое устройство» выше.</p>
         <span class="redlink" id="rekeyBtn" hidden>Сбросить ссылку подписки</span>
       </div>
-    </div>
-
-    <div class="card" id="trialCard" hidden>
-      <div class="cap">Пробный период <span class="chip"><svg style="width:13px;height:13px"><use href="#i-bolt"/></svg>бесплатно</span></div>
-      <div class="h" id="trialTitle">2 дня бесплатно</div>
-      <p class="sub" style="margin:6px 0 14px">Без привязки карты. Подключитесь за минуту и проверьте скорость.</p>
-      <button class="btn g" id="trialBtn">Активировать пробный период</button>
-    </div>
-
-    <div class="card">
-      <div class="cap">Подписка <span class="chip"><svg style="width:13px;height:13px"><use href="#i-shield"/></svg>Безлимит</span></div>
-      <div class="h" id="subTitle">Нет подписки</div>
-      <div class="inner till" style="padding:12px 14px">
-        <div class="l"><span class="dot off" id="subDot"></span><span id="subState">НЕ АКТИВНА</span></div>
-        <b class="mono" id="subTill">—</b>
+      <div class="inner subbox">
+        <div class="cap">Подписка</div>
+        <div class="h" id="subTitle">Нет подписки</div>
+        <p class="sub" id="subText" style="margin-bottom:14px">Выберите тариф — подключение займёт минуту.</p>
+        <div class="till" id="subTillRow" hidden style="margin:0 0 4px">
+          <div class="l"><span class="dot" id="subDot"></span><span id="subState">ДЕЙСТВУЕТ ДО</span></div>
+          <b class="mono" id="subTill">—</b>
+        </div>
+        <button class="btn g" id="subBtn"><svg><use href="#i-bolt"/></svg><span id="subBtnText">Выбрать тариф</span></button>
       </div>
-      <div class="kv" style="margin-top:6px"><span>Трафик</span><b class="mono">∞ / ∞</b></div>
     </div>
   </section>
 
@@ -223,10 +222,12 @@
       </div>
 
       <div class="sum">
-        <div class="kv"><span id="sumName">Тариф</span><b id="sumBase">—</b></div>
+        <div class="kv"><span id="sumName">Тариф</span><b class="mono" id="sumBase">—</b></div>
         <div class="kv" id="sumDevRow" hidden><span>Доп. устройства</span><b class="plus" id="sumDev">—</b></div>
         <div class="kv"><span>Доступ будет до</span><b class="mono" id="sumTill">—</b></div>
-        <div class="tot"><span>Итого к оплате</span><b id="sumTotal">—</b></div>
+        <hr>
+        <div class="tot" style="padding-bottom:4px"><span>Итого к оплате</span><b class="mono" id="sumTotal">—</b></div>
+        <div class="kv" style="padding-bottom:12px"><span>Автопродление с баланса</span><span class="chk" id="autoChk"><svg><use href="#i-check"/></svg></span></div>
         <button class="btn g" id="buyBtn"><svg><use href="#i-check"/></svg><span id="buyText">Оплатить</span></button>
       </div>
       <p class="sub center" style="margin-top:10px;font-size:11.5px">Карта РФ, СБП, крипта или звёзды Telegram. Если хватает баланса — спишем с баланса.</p>
@@ -346,7 +347,7 @@
     bot: word('bot', 'branivpnbot'), sup: word('sup', ''), uid: (q.get('uid') || '').replace(/\D/g, ''),
     bal: num('bal', 0), exp: num('exp', 0), plan: word('plan', ''), dev: num('dev', 2), auto: q.get('auto') === '1',
     trial: q.get('trial') === '1', days: num('days', 2), tp: num('tp', 0), rc: word('rc', ''), rn: num('rn', 0), rp: num('rp', 25),
-    re: num('re', 0), base: num('base', 2), maxd: num('maxd', 10), dpm: num('dpm', 50),
+    re: num('re', 0), base: num('base', 2), maxd: num('maxd', 10), dpm: num('dpm', 30),
   };
   const T = (q.get('t') || '1m:249,6m:1190:1494,12m:1990:2989').split(',').map(s => {
     const [k, p, old] = s.split(':'); return {k: String(k).replace(/[^\w]/g, ''), m: parseInt(k, 10), p: +p, old: old ? +old : null};
@@ -384,6 +385,7 @@
   // ---------- шапка ----------
   const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
   $('uname').textContent = u ? (u.first_name || u.username || 'Профиль') : 'Профиль';
+  $('ava').textContent = ($('uname').textContent.trim()[0] || 'Б').toUpperCase();
   $('uhandle').textContent = u && u.username ? '@' + u.username : (S.uid ? 'ID ' + S.uid : '');
   $('supTop').onclick = () => tab('profile');
 
@@ -391,7 +393,8 @@
   const now = Date.now() / 1000, active = S.exp > now;
   $('bal').textContent = $('bal2').textContent = rub2(S.bal);
   $('histBtn').onclick = () => tab('balance');
-  $('devChip').textContent = `до ${S.dev}`;
+  $('devChip').textContent = active ? `до ${S.dev}` : `0 из ${S.dev}`;
+  const trialOffer = `${S.days} ${daysWord(S.days)} VPN ` + (S.tp > 0 ? `за ${rub(S.tp)}` : 'бесплатно');
   if (active) {
     $('devText').textContent = `В подписку входит до ${S.dev} устройств. Добавьте ссылку-подписку на каждое — кнопка выше.`;
     $('rekeyBtn').hidden = false;
@@ -399,25 +402,29 @@
     const left = Math.max(1, Math.ceil((S.exp - now) / 86400));
     const t = T.find(x => x.k === S.plan);
     $('subTitle').textContent = S.plan === 'trial' ? 'Бесплатная подписка' : t ? `Подписка · ${monthsName(t.m)}` : 'Подписка активна';
-    $('subDot').classList.remove('off');
+    $('subText').hidden = true;
+    $('subTillRow').hidden = false;
     $('subState').textContent = left <= 2 ? `ОСТАЛОСЬ ${left} ${daysWord(left).toUpperCase()}` : 'ДЕЙСТВУЕТ ДО';
     $('subTill').textContent = dateRu(S.exp);
-  } else if (S.exp) {
-    $('subTitle').textContent = 'Подписка закончилась';
-    $('subState').textContent = 'ЗАКОНЧИЛАСЬ';
-    $('subTill').textContent = dateRu(S.exp);
+    $('subBtn').hidden = true;
+  } else if (S.trial) {
+    $('subTitle').textContent = trialOffer;
+    $('subText').textContent = 'Безлимитный трафик и максимальная скорость — без привязки банковской карты.';
+    $('subBtnText').textContent = S.tp > 0 ? `Подключить на ${S.days} ${daysWord(S.days)} за ${rub(S.tp)}` : `Подключить бесплатно на ${S.days} ${daysWord(S.days)}`;
+    $('subBtn').onclick = () => go('trial');
+  } else {
+    if (S.exp) {
+      $('subTitle').textContent = 'Подписка закончилась';
+      $('subText').textContent = `Действовала до ${dateRu(S.exp)}. Продлите — ссылка-подписка останется прежней.`;
+    }
+    $('subBtnText').textContent = S.exp ? 'Продлить подписку' : 'Выбрать тариф';
+    $('subBtn').onclick = () => tab('tariffs');
   }
-  if (S.trial) {
-    $('trialCard').hidden = false;
-    const offer = `${S.days} ${daysWord(S.days)} ` + (S.tp > 0 ? `за ${rub(S.tp)}` : 'бесплатно');
-    $('trialTitle').textContent = offer;
-    $('trialBtn').onclick = () => go('trial');
-  }
-  if (!active) $('connectSub').textContent = S.trial ? 'Сначала активируйте пробный период' : 'Сначала выберите тариф';
+  if (!active) $('connectSub').textContent = S.trial ? 'Сначала подключите пробный период' : 'Сначала выберите тариф';
   $('connectBtn').onclick = () => active ? go('key') : (S.trial ? go('trial') : tab('tariffs'));
 
   // ---------- тарифы ----------
-  let sel = (T.find(t => t.m === 6) || T[0]).k, devs = S.base;
+  let sel = (T.find(t => t.m === 6) || T[0]).k, devs = S.base, autoOn = true;  // как у VAIREN: галочка автопродления стоит по умолчанию
   const best = T.reduce((a, b) => (b.p / b.m < a.p / a.m ? b : a), T[0]);
   const extra = t => (devs - S.base) * S.dpm * t.m;
   const price = t => t.p + extra(t);
@@ -444,11 +451,14 @@
     $('sumTill').textContent = dateRu(from + t.m * 30 * 86400);
     $('sumTotal').textContent = rub(price(t));
     const need = price(t) - S.bal;
-    $('buyText').textContent = need > 0 && S.bal > 0 ? `Пополнить ${rub(need)} и оплатить` : need > 0 ? `Оплатить ${rub(price(t))}` : `Оплатить с баланса ${rub(price(t))}`;
+    $('buyText').textContent = need > 0 ? `Пополнить баланс (+${rub(need)})` : `Оплатить с баланса ${rub(price(t))}`;
+    $('autoChk').classList.toggle('on', autoOn);
   };
   $('devMinus').onclick = () => { if (devs > S.base) { devs--; haptic(); drawPlans(); } };
   $('devPlus').onclick = () => { if (devs < S.maxd) { devs++; haptic(); drawPlans(); } };
-  $('buyBtn').onclick = () => go(`buy_${sel}${devs > S.base ? '-' + devs : ''}`);
+  $('autoChk').onclick = () => { autoOn = !autoOn; haptic(); drawPlans(); };
+  // _a1/_a0 — включить/выключить автопродление вместе с покупкой
+  $('buyBtn').onclick = () => go(`buy_${sel}${devs > S.base ? '-' + devs : ''}_a${autoOn ? 1 : 0}`);
   drawPlans();
 
   // ---------- баланс ----------
