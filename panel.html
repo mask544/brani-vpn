@@ -3,328 +3,517 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>Брани VPN — панель</title>
+<title>Брани VPN</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#04161a;--bg2:#08262a;--card:#0b2a2d;--card2:#0f3437;--line:rgba(120,255,210,.14);--mint:#4dffc3;--mint2:#1fd6a0;
-    --txt:#eafff7;--mut:#8fb8ad;--warn:#ffcf5a;--bad:#ff6b7a}
+  :root{
+    --bg:#070b0a;--card:#0f1513;--card-in:#0b100f;--line:rgba(255,255,255,.07);--line-g:rgba(62,232,165,.35);
+    --g:#3ee8a5;--g-dark:#0f2f24;--g-txt:#04170f;--txt:#f1f6f4;--mut:#7c8a85;--mut2:#56635e;--red:#ff4d5e;
+    --r-card:22px;--r-in:16px;--r-btn:14px;
+  }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html,body{background:var(--bg)}
-  body{font-family:Manrope,system-ui,sans-serif;color:var(--txt);min-height:100vh;
-    background:radial-gradient(110% 45% at 100% 0%,#0c5446 0%,transparent 60%),linear-gradient(180deg,var(--bg),var(--bg2))}
-  .wrap{max-width:480px;margin:0 auto;padding:14px 16px 96px}
-  .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
-  .brand{display:flex;align-items:center;gap:10px;font-family:Unbounded,sans-serif;font-weight:700;font-size:15px;letter-spacing:.5px}
-  .logo{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#0a2a2c;
-    border:2px solid var(--mint);box-shadow:0 0 14px rgba(77,255,195,.4);font-size:17px}
-  .who{font-size:13px;color:var(--mut);text-align:right}
-  .who b{display:block;color:var(--txt);font-size:14px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
-  .label{font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut);margin-bottom:8px;
-    display:flex;justify-content:space-between;align-items:center}
-  .big{font-family:Unbounded,sans-serif;font-weight:700;font-size:38px;text-align:center;margin:4px 0 14px}
-  .row{display:flex;gap:10px}
-  .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:13px 12px;
-    font:700 14px Manrope,sans-serif;cursor:pointer;color:var(--txt);background:var(--card2);border:1px solid var(--line)}
-  .btn.main{background:linear-gradient(90deg,var(--mint2),var(--mint));color:#04261f;border:0;box-shadow:0 6px 22px rgba(77,255,195,.25)}
+  body{font:500 14px/1.35 Manrope,system-ui,sans-serif;color:var(--txt);min-height:100vh}
+  .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+  .wrap{max-width:480px;margin:0 auto;padding:10px 12px 104px}
+
+  /* шапка */
+  .brand{display:flex;justify-content:center;margin:2px 0 14px}
+  .brand-pill{display:flex;align-items:center;gap:9px;padding:8px 16px 8px 9px;border-radius:999px;background:var(--card);border:1px solid var(--line);
+    font-weight:800;font-size:13px;letter-spacing:1.6px}
+  .brand-pill .logo{width:24px;height:24px;border-radius:50%;background:#000;border:1.5px solid var(--g);display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:800;letter-spacing:0;color:#fff;box-shadow:0 0 10px rgba(62,232,165,.35)}
+  .userbar{display:flex;align-items:center;gap:12px;margin:0 2px 14px}
+  .ava{width:38px;height:38px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+  .ava i{width:10px;height:12px;border-radius:3px;background:var(--g);display:block;box-shadow:0 0 8px var(--g)}
+  .userbar .nm{flex:1;line-height:1.25}.userbar .nm b{display:block;font-size:15px}.userbar .nm span{font-size:12.5px;color:var(--mut)}
+  .icon-btn{width:38px;height:38px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--mut)}
+
+  /* карточки */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:16px;margin-bottom:12px}
+  .card.glow{background:linear-gradient(180deg,#102a20 0%,var(--card) 70%);border-color:rgba(62,232,165,.18)}
+  .inner{background:var(--card-in);border:1px solid var(--line);border-radius:var(--r-in);padding:14px}
+  .cap{font-size:10.5px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--mut);display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .h{font-size:19px;font-weight:800;margin-top:4px}
+  .center{text-align:center}
+  .big{font-size:40px;font-weight:800;letter-spacing:-.5px;margin:2px 0 14px}
+  .sub{font-size:12.5px;color:var(--mut)}
+  .chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;
+    background:var(--g-dark);color:var(--g);border:1px solid rgba(62,232,165,.25);text-transform:none;letter-spacing:0}
+  .tag{display:inline-block;font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:7px;background:var(--g-dark);color:var(--g);border:1px solid rgba(62,232,165,.3)}
+
+  /* кнопки */
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:var(--r-btn);padding:14px 12px;font:700 14px Manrope,sans-serif;
+    cursor:pointer;border:1px solid var(--line);background:var(--card-in);color:var(--txt);width:100%;transition:transform .12s,filter .12s}
   .btn:active{transform:scale(.98)}
-  .item{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:var(--card2);border:1px solid var(--line);cursor:pointer}
-  .item .ic{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(77,255,195,.12);font-size:19px}
-  .item .t{flex:1}.item .t b{display:block;font-size:14.5px}.item .t span{font-size:12px;color:var(--mut)}
-  .item .go{color:var(--mint);font-size:20px}
-  .chip{font-size:11px;font-weight:800;padding:4px 9px;border-radius:20px;background:rgba(77,255,195,.14);color:var(--mint);letter-spacing:.3px;text-transform:none}
-  .chip.warn{background:rgba(255,207,90,.14);color:var(--warn)}.chip.bad{background:rgba(255,107,122,.14);color:var(--bad)}
-  .title{font-family:Unbounded,sans-serif;font-weight:700;font-size:19px;margin:2px 0 10px}
-  .kv{display:flex;justify-content:space-between;font-size:14px;padding:7px 0;border-bottom:1px solid var(--line)}
-  .kv:last-child{border:0}.kv span{color:var(--mut)}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .plan{position:relative;padding:14px;border-radius:16px;background:var(--card2);border:1.5px solid var(--line);cursor:pointer}
-  .plan.on{border-color:var(--mint);box-shadow:0 0 0 1px var(--mint),0 0 18px rgba(77,255,195,.2)}
-  .plan .n{font-size:13px;color:var(--mut)}.plan .p{font-family:Unbounded,sans-serif;font-weight:700;font-size:21px;margin:4px 0 2px}
-  .plan .pm{font-size:12px;color:var(--mut)}.plan s{font-size:12px;color:var(--mut)}
-  .plan .tag{position:absolute;top:-9px;right:10px;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:10px;background:var(--mint);color:#04261f}
-  .step{display:flex;align-items:center;gap:12px}
-  .step button{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:20px;cursor:pointer}
-  .step b{min-width:20px;text-align:center;font-size:17px}
-  .total{display:flex;justify-content:space-between;align-items:center;font-size:15px;margin:12px 0}
-  .total b{font-family:Unbounded,sans-serif;font-size:22px}
-  .amounts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  .amt{padding:12px 6px;text-align:center;border-radius:12px;background:var(--card2);border:1.5px solid var(--line);font-weight:700;cursor:pointer}
-  .amt.on{border-color:var(--mint);color:var(--mint)}
-  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;margin:8px 0 12px}
-  .stats div{padding:12px;border-radius:14px;background:var(--card2)}.stats b{display:block;font-family:Unbounded,sans-serif;font-size:20px}
-  .stats span{font-size:12px;color:var(--mut)}
-  .link{font:600 12.5px ui-monospace,Menlo,monospace;padding:12px;border-radius:12px;background:#061c1f;border:1px dashed var(--line);word-break:break-all;margin-bottom:10px}
-  .hint{font-size:12.5px;color:var(--mut);line-height:1.45}
-  .switch{width:46px;height:28px;border-radius:20px;background:#244;position:relative;cursor:pointer;transition:background .2s;flex:none}
-  .switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
-  .switch.on{background:var(--mint2)}.switch.on::after{left:21px}
-  details{border-bottom:1px solid var(--line);padding:12px 0}details:last-child{border:0}
-  summary{font-weight:700;font-size:14px;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
-  summary::after{content:"+";color:var(--mint)}details[open] summary::after{content:"–"}
-  details p{font-size:13px;color:var(--mut);margin-top:8px;line-height:1.5}
-  .docs a{color:var(--mut);font-size:12.5px;margin-right:12px}
-  nav{position:fixed;left:0;right:0;bottom:0;background:rgba(4,22,26,.96);border-top:1px solid var(--line);backdrop-filter:blur(10px);
-    padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
-  nav .in{max-width:480px;margin:0 auto;display:flex}
-  nav button{flex:1;background:none;border:0;color:var(--mut);font:700 11px Manrope,sans-serif;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0}
-  nav button i{font-style:normal;font-size:20px;filter:grayscale(1) opacity(.7)}
-  nav button.on{color:var(--mint)}nav button.on i{filter:none}
-  .page{display:none;animation:in .25s ease}.page.on{display:block}
-  @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--mint);color:#04261f;font-weight:800;font-size:13px;
-    padding:10px 16px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .btn.g{background:var(--g);color:var(--g-txt);border-color:var(--g);box-shadow:0 8px 24px rgba(62,232,165,.22)}
+  .btn.gd{background:var(--g-dark);color:var(--g);border-color:rgba(62,232,165,.3)}
+  .row{display:flex;gap:10px}.row>*{flex:1}
+  svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+  /* главная */
+  .connect{display:flex;align-items:center;gap:12px;padding:14px;border-radius:var(--r-in);border:1px solid var(--line-g);
+    background:linear-gradient(90deg,#10291f,#0d1a16);cursor:pointer}
+  .connect .ic{width:38px;height:38px;border-radius:12px;background:var(--g-dark);color:var(--g);display:flex;align-items:center;justify-content:center}
+  .connect .t{flex:1}.connect .t b{display:block;font-size:14.5px}.connect .t span{font-size:12px;color:var(--mut)}
+  .connect .go{width:32px;height:32px;border-radius:10px;background:var(--g-dark);color:var(--g);display:flex;align-items:center;justify-content:center}
+  .redlink{color:var(--red);font-weight:700;font-size:13px;margin-top:12px;cursor:pointer;display:inline-block}
+  .till{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+  .till .l{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:1.2px;color:var(--mut)}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g)}
+  .dot.off{background:var(--red);box-shadow:0 0 8px var(--red)}
+  .kv{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:6px 0;color:var(--mut)}
+  .kv b{color:var(--txt);font-weight:700}
+
+  /* тарифы */
+  .plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .plan{background:var(--card-in);border:1.5px solid var(--line);border-radius:var(--r-in);padding:14px;cursor:pointer;min-height:118px;display:flex;flex-direction:column;transition:border-color .15s}
+  .plan.on{border-color:var(--g);background:linear-gradient(180deg,#0f2a20,var(--card-in));box-shadow:0 0 0 1px rgba(62,232,165,.25) inset}
+  .plan .tag{align-self:flex-start;margin-bottom:6px}
+  .plan .n{font-size:13px;color:var(--mut)}.plan .p{font-size:22px;font-weight:800;margin:6px 0 4px}
+  .plan .pm{font-size:11.5px;color:var(--mut2);margin-top:auto}.plan s{color:var(--mut2)}
+  .stepper{display:flex;align-items:center;gap:12px}
+  .stepper button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card-in);color:var(--txt);font-size:18px;cursor:pointer}
+  .stepper b{min-width:14px;text-align:center;font-size:16px}
+  .sum{border:1px solid var(--line-g);background:linear-gradient(180deg,#0f2219,var(--card-in));border-radius:var(--r-in);padding:14px;margin-top:12px}
+  .sum .kv{font-size:13px}.sum .tot{display:flex;justify-content:space-between;font-size:15px;font-weight:700;padding:10px 0 12px}
+  .sum .tot b{font-size:18px}
+  .plus{color:var(--g)!important}
+
+  /* баланс */
+  .methods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .method{background:var(--card-in);border:1px solid var(--line);border-radius:var(--r-btn);padding:12px 6px;text-align:center;cursor:pointer;font-size:12.5px;font-weight:700;color:var(--mut);
+    display:flex;flex-direction:column;align-items:center;gap:6px}
+  .method.on{background:var(--g-dark);border-color:rgba(62,232,165,.45);color:var(--g)}
+  .amounts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+  .amt{background:var(--card-in);border:1px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center;font-size:13px;font-weight:700;cursor:pointer}
+  .amt.on{border-color:var(--g);color:var(--g)}
+  .field{flex:1;min-width:0;background:var(--card-in);border:1px solid var(--line);border-radius:var(--r-btn);padding:13px 14px;color:var(--txt);font:600 14px "JetBrains Mono",monospace;outline:none}
+  .field:focus{border-color:var(--line-g)}
+  textarea.field{font-family:Manrope,sans-serif;resize:none;height:84px;width:100%}
+  input.field.wide{width:100%;font-family:Manrope,sans-serif}
+  .row.fit>.btn{flex:none;width:auto;padding:13px 18px}
+  .hist{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+  .hist:first-child{border:0}.hist b{display:block;font-size:13.5px}.hist span{font-size:11.5px;color:var(--mut)}
+  .hist .a{color:var(--g);font-weight:800}
+
+  /* бонусы */
+  .gift{width:54px;height:54px;border-radius:16px;margin:4px auto 12px;background:var(--g-dark);border:1px solid rgba(62,232,165,.35);color:var(--g);display:flex;align-items:center;justify-content:center}
+  .gift svg{width:26px;height:26px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+  .stats div{padding:6px 0}.stats div+div{border-left:1px solid var(--line)}
+  .stats b{display:block;font-size:20px;font-weight:800}.stats span{font-size:11.5px;color:var(--mut)}
+  .linkrow{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;border-radius:var(--r-in);background:var(--card-in);border:1px solid var(--line);margin:12px 0}
+  .linkrow .u{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+  .linkrow .go{color:var(--g);cursor:pointer}
+
+  /* профиль */
+  .switchbtn{padding:8px 14px;border-radius:10px;background:var(--card-in);border:1px solid var(--line);font:700 12.5px Manrope,sans-serif;color:var(--txt);cursor:pointer}
+  .switchbtn.on{background:var(--g-dark);color:var(--g);border-color:rgba(62,232,165,.35)}
+  details{border-top:1px solid var(--line);padding:13px 0}details:first-of-type{border:0}
+  summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px;gap:10px}
+  summary::-webkit-details-marker{display:none}
+  summary svg{color:var(--mut);transition:transform .2s;width:16px;height:16px}
+  details[open] summary svg{transform:rotate(180deg)}
+  details p{font-size:12.5px;color:var(--mut);margin-top:8px;line-height:1.5}
+  .docs{display:flex;gap:14px;justify-content:center;padding:4px 0 8px}.docs a{color:var(--mut2);font-size:12px}
+
+  /* нижнее меню */
+  nav{position:fixed;left:0;right:0;bottom:0;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(7,11,10,0),var(--bg) 30%)}
+  nav .in{max-width:480px;margin:0 auto;display:flex;gap:4px;padding:6px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+  nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 7px;border:0;border-radius:16px;background:none;color:var(--mut);font:700 10.5px Manrope,sans-serif;cursor:pointer}
+  nav button.on{background:var(--g-dark);color:var(--g)}
+  nav svg{width:20px;height:20px}
+
+  .page{display:none}.page.on{display:block;animation:fade .22s ease}
+  @keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--g);color:var(--g-txt);font-weight:800;font-size:13px;padding:10px 16px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
   .toast.on{opacity:1}
+  [hidden]{display:none!important}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path d="m3 7 4.5 4L12 5l4.5 6L21 7l-2 12H5z"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/><path d="M6 6V4h11v2"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8S10.5 3 8 4.5 9 8 12 8zm0 0s1.5-5 4-3.5S15 8 12 8z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-hist" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="9" cy="9" r="6"/><path d="M15.5 9.5a6 6 0 1 1-6 6"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20 12 12 20l-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
+  <symbol id="i-head" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 3 10.5l7 2.5 2.5 7z"/><path d="m10 13 4-4"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></symbol>
+</svg>
+
 <div class="wrap">
-  <div class="top">
-    <div class="brand"><div class="logo">B</div>БРАНИ VPN</div>
-    <div class="who"><b id="uname">—</b><span id="uid"></span></div>
+  <div class="brand"><div class="brand-pill"><span class="logo">B</span>БРАНИ</div></div>
+  <div class="userbar">
+    <div class="ava"><i></i></div>
+    <div class="nm"><b id="uname">Профиль</b><span id="uhandle"></span></div>
+    <div class="icon-btn" id="supTop" title="Поддержка"><svg><use href="#i-head"/></svg></div>
   </div>
 
-  <!-- ГЛАВНАЯ -->
+  <!-- ===== ГЛАВНАЯ ===== -->
   <section class="page on" id="p-home">
-    <div class="card">
-      <div class="label">Баланс</div>
+    <div class="card glow center">
+      <div class="sub">Баланс</div>
       <div class="big" id="bal">0 ₽</div>
       <div class="row">
-        <button class="btn main" data-tab="balance">＋ Пополнить</button>
-        <button class="btn" data-tab="tariffs">💳 Тарифы</button>
+        <button class="btn gd" data-tab="balance"><svg><use href="#i-plus"/></svg>Пополнить</button>
+        <button class="btn" id="histBtn"><svg><use href="#i-hist"/></svg>История</button>
       </div>
     </div>
-    <div class="card" id="trialCard" hidden>
-      <div class="label">Пробный период <span class="chip">бесплатно</span></div>
-      <div class="title" id="trialTitle">2 дня бесплатно</div>
-      <p class="hint" style="margin-bottom:12px">Без привязки карты. Подключи VPN за минуту и проверь скорость.</p>
-      <button class="btn main" style="width:100%" id="trialBtn">🎁 Попробовать бесплатно</button>
-    </div>
+
     <div class="card">
-      <div class="label">Подписка <span class="chip" id="subChip">нет</span></div>
-      <div class="title" id="subTitle">Подписки нет</div>
-      <div class="kv"><span>Действует до</span><b id="subTill">—</b></div>
-      <div class="kv"><span>Устройств</span><b id="subDev">—</b></div>
-      <div class="kv"><span>Трафик</span><b>♾ Безлимит</b></div>
+      <div class="connect" id="connectBtn">
+        <div class="ic"><svg><use href="#i-spark"/></svg></div>
+        <div class="t"><b>Подключить новое устройство</b><span id="connectSub">Ссылка, QR-код и инструкция</span></div>
+        <div class="go"><svg><use href="#i-arrow"/></svg></div>
+      </div>
+      <div class="inner" style="margin-top:12px">
+        <div class="cap">Мои устройства <span class="chip" id="devChip">до 2</span></div>
+        <p class="sub" style="margin-top:8px" id="devText">Пока ничего не подключено. Нажмите «Подключить новое устройство» выше.</p>
+        <span class="redlink" id="rekeyBtn" hidden>Сбросить ссылку подписки</span>
+      </div>
     </div>
-    <div class="item" id="connectBtn">
-      <div class="ic">🛸</div>
-      <div class="t"><b>Подключить устройство</b><span>Ссылка-подписка и инструкция</span></div>
-      <div class="go">›</div>
+
+    <div class="card" id="trialCard" hidden>
+      <div class="cap">Пробный период <span class="chip"><svg style="width:13px;height:13px"><use href="#i-bolt"/></svg>бесплатно</span></div>
+      <div class="h" id="trialTitle">2 дня бесплатно</div>
+      <p class="sub" style="margin:6px 0 14px">Без привязки карты. Подключитесь за минуту и проверьте скорость.</p>
+      <button class="btn g" id="trialBtn">Активировать пробный период</button>
+    </div>
+
+    <div class="card">
+      <div class="cap">Подписка <span class="chip"><svg style="width:13px;height:13px"><use href="#i-shield"/></svg>Безлимит</span></div>
+      <div class="h" id="subTitle">Нет подписки</div>
+      <div class="inner till" style="padding:12px 14px">
+        <div class="l"><span class="dot off" id="subDot"></span><span id="subState">НЕ АКТИВНА</span></div>
+        <b class="mono" id="subTill">—</b>
+      </div>
+      <div class="kv" style="margin-top:6px"><span>Трафик</span><b class="mono">∞ / ∞</b></div>
     </div>
   </section>
 
-  <!-- ТАРИФЫ -->
+  <!-- ===== ТАРИФЫ ===== -->
   <section class="page" id="p-tariffs">
     <div class="card">
-      <div class="label">Тарифы <span class="chip">♾ Безлимит</span></div>
-      <div class="title">Выберите период</div>
-      <div class="grid" id="plans"></div>
-    </div>
-    <div class="card">
-      <div class="label">Устройства</div>
-      <div class="step">
-        <button id="devMinus">−</button><b id="devN">2</b><button id="devPlus">＋</button>
-        <span class="hint" id="devHint"></span>
+      <div class="cap">Тарифы Брани <span class="chip"><svg style="width:13px;height:13px"><use href="#i-bolt"/></svg>Безлимит</span></div>
+      <div class="h">Выберите период</div>
+      <div class="plans" id="plans"></div>
+
+      <div class="inner" style="margin-top:12px;display:flex;align-items:center;gap:12px">
+        <div style="flex:1"><b id="devTitle">Устройства: 2 шт.</b><div class="sub" id="devHint" style="font-size:11.5px">2 в базе</div></div>
+        <div class="stepper"><button id="devMinus">−</button><b id="devN">2</b><button id="devPlus">+</button></div>
       </div>
-      <div class="total"><span>Итого к оплате</span><b id="total">—</b></div>
-      <button class="btn main" style="width:100%" id="buyBtn">Оплатить</button>
-      <p class="hint" style="margin-top:10px">Оплата картой РФ, СБП, криптой или звёздами Telegram. Если на балансе хватает денег — спишем с баланса.</p>
+
+      <div class="sum">
+        <div class="kv"><span id="sumName">Тариф</span><b id="sumBase">—</b></div>
+        <div class="kv" id="sumDevRow" hidden><span>Доп. устройства</span><b class="plus" id="sumDev">—</b></div>
+        <div class="kv"><span>Доступ будет до</span><b class="mono" id="sumTill">—</b></div>
+        <div class="tot"><span>Итого к оплате</span><b id="sumTotal">—</b></div>
+        <button class="btn g" id="buyBtn"><svg><use href="#i-check"/></svg><span id="buyText">Оплатить</span></button>
+      </div>
+      <p class="sub center" style="margin-top:10px;font-size:11.5px">Карта РФ, СБП, крипта или звёзды Telegram. Если хватает баланса — спишем с баланса.</p>
     </div>
   </section>
 
-  <!-- БАЛАНС -->
+  <!-- ===== БАЛАНС ===== -->
   <section class="page" id="p-balance">
-    <div class="card">
-      <div class="label">Текущий баланс</div>
-      <div class="big" id="bal2">0 ₽</div>
-      <div class="label">Сумма пополнения</div>
+    <div class="card glow">
+      <div class="center"><div class="sub">Текущий баланс</div><div class="big" id="bal2">0 ₽</div></div>
+      <div class="methods" id="methods">
+        <div class="method on" data-m="sbp"><svg><use href="#i-qr"/></svg>СБП QR</div>
+        <div class="method" data-m="card"><svg><use href="#i-card"/></svg>Карта РФ</div>
+        <div class="method" data-m="crypto"><svg><use href="#i-coin"/></svg>Крипто</div>
+      </div>
       <div class="amounts" id="amounts"></div>
-      <button class="btn main" style="width:100%;margin-top:12px" id="topupBtn">Пополнить</button>
-      <p class="hint" style="margin-top:10px">Баланс тратится на подписку и устройства. Оплата картой РФ, через СБП, криптой или звёздами Telegram.</p>
+      <div class="row fit">
+        <input class="field" id="amtInput" inputmode="numeric" maxlength="6" placeholder="Своя сумма">
+        <button class="btn g" id="topupBtn"><svg><use href="#i-wallet"/></svg>Пополнить</button>
+      </div>
+      <p class="sub center" style="margin-top:10px;font-size:11.5px" id="topupHint">От 50 до 50 000 ₽. Деньги зачисляются сразу после оплаты.</p>
     </div>
-  </section>
 
-  <!-- БОНУСЫ -->
-  <section class="page" id="p-bonus">
-    <div class="card" style="text-align:center">
-      <div style="font-size:34px">🎁</div>
-      <div class="title">Партнёрская программа</div>
-      <p class="hint">Приглашай друзей и получай <b style="color:var(--mint)" id="refPct">25%</b> с каждого их пополнения на баланс.</p>
-      <div class="stats"><div><b id="refN">0</b><span>Приглашено</span></div><div><b id="refPct2">25%</b><span>Ставка</span></div></div>
-      <div class="link" id="refLink">—</div>
-      <div class="row">
-        <button class="btn" id="copyRef">📋 Копировать</button>
-        <button class="btn main" id="shareRef">📤 Поделиться</button>
+    <div class="card">
+      <div class="cap" style="justify-content:flex-start;gap:6px"><svg style="width:14px;height:14px"><use href="#i-tag"/></svg>Промокод</div>
+      <div class="row fit" style="margin-top:10px">
+        <input class="field" id="promoInput" maxlength="32" placeholder="Например: BRANI2026" autocapitalize="characters">
+        <button class="btn gd" id="promoBtn">Применить</button>
       </div>
     </div>
+
+    <div class="card">
+      <div class="cap">История операций <span id="histCount" style="letter-spacing:0;text-transform:none;font-weight:600">0 записей</span></div>
+      <div id="histList" style="margin-top:6px"><p class="sub" style="padding:8px 0">Операций пока нет.</p></div>
+      <button class="btn" id="histAll" style="margin-top:8px" hidden><svg><use href="#i-hist"/></svg>Вся история в боте</button>
+    </div>
   </section>
 
-  <!-- ПРОФИЛЬ -->
+  <!-- ===== БОНУСЫ ===== -->
+  <section class="page" id="p-bonus">
+    <div class="card glow center">
+      <div class="gift"><svg><use href="#i-gift"/></svg></div>
+      <div class="h" style="font-size:21px">Реферальная программа</div>
+      <p style="color:var(--g);font-weight:700;margin-top:6px" id="refLead">Приглашайте друзей и получайте 25% дохода</p>
+      <div class="inner" style="margin-top:14px;text-align:left">
+        <div class="cap">Как это работает</div>
+        <p class="sub" style="margin-top:8px" id="refHow">Вознаграждение начисляется на баланс автоматически после каждой оплаты приглашённого друга.</p>
+      </div>
+      <div class="inner stats" style="margin-top:12px;padding:12px 6px">
+        <div><b id="refN">0</b><span>Всего</span></div>
+        <div><b id="refPct">25%</b><span>Ставка</span></div>
+        <div><b style="color:var(--g)" id="refEarned">0 ₽</b><span>Заработано</span></div>
+      </div>
+      <div class="linkrow"><span class="u mono" id="refLink">—</span><span class="go" id="shareRef"><svg><use href="#i-arrow"/></svg></span></div>
+      <button class="btn gd" id="copyRef"><svg><use href="#i-copy"/></svg>Копировать ссылку</button>
+    </div>
+  </section>
+
+  <!-- ===== ПРОФИЛЬ ===== -->
   <section class="page" id="p-profile">
     <div class="card">
-      <div class="label">Аккаунт</div>
-      <div class="kv"><span>ID</span><b id="pid">—</b></div>
-      <div class="kv" style="align-items:center"><span>Автопродление</span><div class="switch" id="autoSw"></div></div>
-      <p class="hint" style="margin-top:6px">Списывает стоимость тарифа в день окончания подписки.</p>
+      <div class="cap">Аккаунт Брани</div>
+      <div class="kv" style="margin-top:6px"><span>ID аккаунта</span><b class="mono" id="pid">—</b></div>
+      <div class="kv"><span>Ставка партнёра</span><span class="chip" id="pRate">25%</span></div>
+      <div class="inner" style="display:flex;align-items:center;gap:12px;margin-top:8px">
+        <div style="flex:1"><b>Автопродление</b><div class="sub" style="font-size:11.5px">Списывает стоимость тарифа в день окончания</div></div>
+        <button class="switchbtn" id="autoBtn">Выкл</button>
+      </div>
     </div>
+
     <div class="card">
-      <div class="label">Поддержка 24/7</div>
-      <div class="item" id="supportBtn"><div class="ic">💬</div><div class="t"><b>Написать в поддержку</b><span>Ответим в течение нескольких минут</span></div><div class="go">›</div></div>
+      <div class="cap">Поддержка 24/7</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 12px">
+        <div class="h" style="margin:0">Нужна помощь?</div>
+        <span class="chip" id="supTg" style="cursor:pointer;padding:7px 12px"><svg style="width:14px;height:14px"><use href="#i-head"/></svg>Telegram<svg style="width:13px;height:13px"><use href="#i-ext"/></svg></span>
+      </div>
+      <input class="field wide" id="supTopic" maxlength="80" placeholder="Тема вопроса">
+      <textarea class="field" id="supText" maxlength="1000" placeholder="Опишите задачу — ответим в течение нескольких минут" style="margin-top:10px"></textarea>
+      <button class="btn gd" id="supSend" style="margin-top:10px"><svg><use href="#i-send"/></svg>Отправить обращение</button>
     </div>
+
     <div class="card">
-      <div class="label">Частые вопросы</div>
-      <details><summary>Какое приложение установить?</summary><p>iPhone и Mac — Happ или v2RayTun, Android — Happ или v2RayTun, Windows — Happ. Ссылка и подробная инструкция — в «Подключить устройство».</p></details>
-      <details><summary>Сколько устройств можно подключить?</summary><p id="faqDev">В тариф входит 2 устройства. Дополнительные можно добавить при оплате.</p></details>
-      <details><summary>Что делать, если VPN не работает?</summary><p>Обновите подписку в приложении и выберите другую страну. Если не помогло — напишите в поддержку.</p></details>
-      <details><summary>Как вернуть деньги?</summary><p>Напишите в поддержку или на почту из оферты — рассмотрим заявку до 5 рабочих дней.</p></details>
+      <div class="cap" style="justify-content:flex-start;gap:6px;margin-bottom:4px"><svg style="width:14px;height:14px"><use href="#i-shield"/></svg>Частые вопросы</div>
+      <details open><summary>Как подключить VPN?<svg><use href="#i-down"/></svg></summary>
+        <p>Нажмите «Подключить новое устройство» на главной — бот пришлёт ссылку-подписку. Добавьте её в приложение Happ или v2RayTun и включите VPN.</p></details>
+      <details><summary>Какое приложение лучше установить?<svg><use href="#i-down"/></svg></summary>
+        <p>iPhone, iPad и Mac — Happ или v2RayTun. Android — Happ или v2RayTun. Windows — Happ. Ссылки на приложения есть в инструкции бота.</p></details>
+      <details><summary>Сколько устройств можно подключить?<svg><use href="#i-down"/></svg></summary>
+        <p id="faqDev">В тариф входит 2 устройства, дополнительные можно добавить при оплате.</p></details>
+      <details><summary>Что делать, если VPN не работает?<svg><use href="#i-down"/></svg></summary>
+        <p>Обновите подписку в приложении и выберите другую страну. Не помогло — напишите в поддержку, поможем.</p></details>
+      <details><summary>Как вернуть деньги?<svg><use href="#i-down"/></svg></summary>
+        <p>Напишите в поддержку или на почту из оферты — рассмотрим заявку в течение 5 рабочих дней.</p></details>
     </div>
-    <div class="docs" id="docs"></div>
+    <div class="docs"><a href="docs.html#offer">Оферта</a><a href="docs.html#privacy">Конфиденциальность</a><a href="docs.html#rules">Правила</a></div>
   </section>
 </div>
 
 <nav><div class="in">
-  <button class="on" data-tab="home"><i>🏠</i>Главная</button>
-  <button data-tab="tariffs"><i>👑</i>Тарифы</button>
-  <button data-tab="balance"><i>💰</i>Баланс</button>
-  <button data-tab="bonus"><i>🎁</i>Бонусы</button>
-  <button data-tab="profile"><i>👤</i>Профиль</button>
+  <button class="on" data-tab="home"><svg><use href="#i-home"/></svg>Главная</button>
+  <button data-tab="tariffs"><svg><use href="#i-crown"/></svg>Тарифы</button>
+  <button data-tab="balance"><svg><use href="#i-wallet"/></svg>Баланс</button>
+  <button data-tab="bonus"><svg><use href="#i-gift"/></svg>Бонусы</button>
+  <button data-tab="profile"><svg><use href="#i-user"/></svg>Профиль</button>
 </div></nav>
 <div class="toast" id="toast"></div>
 
 <script>
   const tg = window.Telegram && Telegram.WebApp;
-  if (tg) { tg.ready(); tg.expand(); tg.setHeaderColor && tg.setHeaderColor('#04161a'); tg.setBackgroundColor && tg.setBackgroundColor('#04161a'); }
+  if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#070b0a'); tg.setBackgroundColor('#070b0a'); tg.setBottomBarColor && tg.setBottomBarColor('#070b0a'); } catch (e) {} }
+
+  // ---------- данные из бота (адрес страницы) ----------
   const q = new URLSearchParams(location.search);
   const num = (k, d) => { const s = q.get(k); const v = Number(s); return s !== null && s !== '' && Number.isFinite(v) ? v : d; };
+  const word = (k, d) => (q.get(k) || d).replace(/[^\w-]/g, '');
   const S = {
-    bot: (q.get('bot') || 'branivpnbot').replace(/[^\w]/g, ''),
-    sup: (q.get('sup') || '').replace(/[^\w]/g, ''),
-    bal: num('bal', 0), exp: num('exp', 0), plan: q.get('plan') || '', dev: num('dev', 2),
-    auto: q.get('auto') === '1', trial: q.get('trial') === '1', days: num('days', 2), tp: num('tp', 0),
-    rc: (q.get('rc') || '').replace(/[^\w-]/g, ''), rn: num('rn', 0), rp: num('rp', 25),
-    base: num('base', 2), maxd: num('maxd', 10), dpm: num('dpm', 50), uid: (q.get('uid') || '').replace(/\D/g, ''),
+    bot: word('bot', 'branivpnbot'), sup: word('sup', ''), uid: (q.get('uid') || '').replace(/\D/g, ''),
+    bal: num('bal', 0), exp: num('exp', 0), plan: word('plan', ''), dev: num('dev', 2), auto: q.get('auto') === '1',
+    trial: q.get('trial') === '1', days: num('days', 2), tp: num('tp', 0), rc: word('rc', ''), rn: num('rn', 0), rp: num('rp', 25),
+    re: num('re', 0), base: num('base', 2), maxd: num('maxd', 10), dpm: num('dpm', 50),
   };
-  // тарифы приходят из бота: «1m:249,6m:1190:1494,12m:1990:2989»
   const T = (q.get('t') || '1m:249,6m:1190:1494,12m:1990:2989').split(',').map(s => {
-    const [k, p, old] = s.split(':'); const m = parseInt(k, 10);
-    return {k: String(k).replace(/[^\w]/g, ''), m, p: +p, old: old ? +old : null};
+    const [k, p, old] = s.split(':'); return {k: String(k).replace(/[^\w]/g, ''), m: parseInt(k, 10), p: +p, old: old ? +old : null};
   }).filter(t => t.m > 0 && t.p > 0).sort((a, b) => a.m - b.m);
-  const AMOUNTS = (q.get('am') || '100,300,500,1000,2000').split(',').map(Number).filter(n => n > 0);
+  const AMOUNTS = (q.get('am') || '100,300,500,1000,2000').split(',').map(Number).filter(n => n > 0).slice(0, 4);
+  const HIST = (q.get('h') || '').split(';').map(s => s.split(':').map(Number)).filter(x => x.length === 2 && x[0] > 0 && x[1] > 0);
 
-  const rub = n => Math.round(n).toLocaleString('ru-RU') + ' ₽';
+  // ---------- помощники ----------
   const $ = id => document.getElementById(id);
+  const rub = n => Math.round(n).toLocaleString('ru-RU') + ' ₽';
+  const rub2 = n => (Math.round(n * 100) / 100).toLocaleString('ru-RU', {maximumFractionDigits: 2}) + ' ₽';
+  const dateRu = ts => new Date(ts * 1000).toLocaleDateString('ru-RU');
   const daysWord = n => { const a = n % 100, b = n % 10; return b === 1 && a !== 11 ? 'день' : b >= 2 && b <= 4 && (a < 12 || a > 14) ? 'дня' : 'дней'; };
+  const recWord = n => { const a = n % 100, b = n % 10; return b === 1 && a !== 11 ? 'запись' : b >= 2 && b <= 4 && (a < 12 || a > 14) ? 'записи' : 'записей'; };
   const monthsName = m => m === 1 ? '1 месяц' : m === 12 ? '1 год' : `${m} ${m < 5 ? 'месяца' : 'месяцев'}`;
-  const haptic = () => tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred('light');
-  const toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('on'); setTimeout(() => e.classList.remove('on'), 1600); };
-  const open = url => (tg && tg.openTelegramLink ? tg.openTelegramLink(url) : (location.href = url));
-
-  // действие = переход в бота с командой /start <arg>: бот сам выставит счёт, покажет ключ и т. д.
+  const haptic = (t = 'light') => { try { tg && tg.HapticFeedback.impactOccurred(t); } catch (e) {} };
+  const toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 1800); };
+  const openTg = url => (tg && tg.openTelegramLink ? tg.openTelegramLink(url) : (location.href = url));
+  const supportUrl = () => `https://t.me/${S.sup || S.bot}`;
+  // действие = переход в бота с /start <arg>: счёт, ключ, пробник и т. д. делает бот
   const go = arg => {
-    haptic();
+    haptic('medium');
     const link = `https://t.me/${S.bot}?start=${arg}`;
     if (tg && tg.initData) { tg.openTelegramLink(link); tg.close(); } else { location.href = link; }
   };
 
-  // ----- вкладки -----
+  // ---------- вкладки ----------
   const tab = name => {
     document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'p-' + name));
     document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
     window.scrollTo(0, 0); haptic();
   };
-  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => tab(b.dataset.tab));
+  document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => tab(b.dataset.tab)));
 
-  // ----- шапка -----
+  // ---------- шапка ----------
   const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
   $('uname').textContent = u ? (u.first_name || u.username || 'Профиль') : 'Профиль';
-  if (u && u.username) $('uid').textContent = '@' + u.username;
-  $('pid').textContent = S.uid || (u ? u.id : '—');
+  $('uhandle').textContent = u && u.username ? '@' + u.username : (S.uid ? 'ID ' + S.uid : '');
+  $('supTop').onclick = () => tab('profile');
 
-  // ----- главная -----
-  $('bal').textContent = $('bal2').textContent = rub(S.bal);
+  // ---------- главная ----------
   const now = Date.now() / 1000, active = S.exp > now;
+  $('bal').textContent = $('bal2').textContent = rub2(S.bal);
+  $('histBtn').onclick = () => tab('balance');
+  $('devChip').textContent = `до ${S.dev}`;
+  if (active) {
+    $('devText').textContent = `В подписку входит до ${S.dev} устройств. Добавьте ссылку-подписку на каждое — кнопка выше.`;
+    $('rekeyBtn').hidden = false;
+    $('rekeyBtn').onclick = () => go('rekey');
+    const left = Math.max(1, Math.ceil((S.exp - now) / 86400));
+    const t = T.find(x => x.k === S.plan);
+    $('subTitle').textContent = S.plan === 'trial' ? 'Бесплатная подписка' : t ? `Подписка · ${monthsName(t.m)}` : 'Подписка активна';
+    $('subDot').classList.remove('off');
+    $('subState').textContent = left <= 2 ? `ОСТАЛОСЬ ${left} ${daysWord(left).toUpperCase()}` : 'ДЕЙСТВУЕТ ДО';
+    $('subTill').textContent = dateRu(S.exp);
+  } else if (S.exp) {
+    $('subTitle').textContent = 'Подписка закончилась';
+    $('subState').textContent = 'ЗАКОНЧИЛАСЬ';
+    $('subTill').textContent = dateRu(S.exp);
+  }
   if (S.trial) {
     $('trialCard').hidden = false;
     const offer = `${S.days} ${daysWord(S.days)} ` + (S.tp > 0 ? `за ${rub(S.tp)}` : 'бесплатно');
     $('trialTitle').textContent = offer;
-    $('trialBtn').textContent = '🎁 Попробовать ' + offer;
     $('trialBtn').onclick = () => go('trial');
   }
-  const till = new Date(S.exp * 1000);
-  if (active) {
-    const left = Math.ceil((S.exp - now) / 86400);
-    $('subChip').textContent = left <= 2 ? 'скоро закончится' : 'активна';
-    if (left <= 2) $('subChip').classList.add('warn');
-    const t = T.find(x => x.k === S.plan);
-    $('subTitle').textContent = S.plan === 'trial' ? 'Пробная подписка' : t ? `Подписка · ${monthsName(t.m)}` : 'Подписка активна';
-    $('subTill').textContent = till.toLocaleDateString('ru-RU') + ` (${left} ${daysWord(left)})`;
-    $('subDev').textContent = `до ${S.dev}`;
-  } else if (S.exp) {
-    $('subChip').textContent = 'закончилась'; $('subChip').classList.add('bad');
-    $('subTitle').textContent = 'Подписка закончилась';
-    $('subTill').textContent = till.toLocaleDateString('ru-RU');
-  }
+  if (!active) $('connectSub').textContent = S.trial ? 'Сначала активируйте пробный период' : 'Сначала выберите тариф';
   $('connectBtn').onclick = () => active ? go('key') : (S.trial ? go('trial') : tab('tariffs'));
-  if (!active) $('connectBtn').querySelector('span').textContent = S.trial ? 'Сначала включите пробный период' : 'Сначала выберите тариф';
 
-  // ----- тарифы -----
+  // ---------- тарифы ----------
   let sel = (T.find(t => t.m === 6) || T[0]).k, devs = S.base;
   const best = T.reduce((a, b) => (b.p / b.m < a.p / a.m ? b : a), T[0]);
-  const price = t => t.p + (devs - S.base) * S.dpm * t.m;
+  const extra = t => (devs - S.base) * S.dpm * t.m;
+  const price = t => t.p + extra(t);
   const drawPlans = () => {
-    $('plans').innerHTML = T.map(t => `
-      <div class="plan ${t.k === sel ? 'on' : ''}" data-k="${t.k}">
-        ${t.k === best.k ? '<div class="tag">Лучшая цена</div>' : t.m === 6 ? '<div class="tag">Популярный</div>' : ''}
+    $('plans').innerHTML = T.map(t => {
+      const tag = t.k === best.k ? 'Лучшая цена' : t.m === 6 ? 'Популярный' : '';
+      return `<div class="plan ${t.k === sel ? 'on' : ''}" data-k="${t.k}">
+        ${tag ? `<span class="tag">${tag}</span>` : ''}
         <div class="n">${monthsName(t.m)}</div>
         <div class="p">${rub(price(t))}</div>
-        <div class="pm">${t.old && devs === S.base ? `<s>${rub(t.old)}</s> · ` : ''}${rub(price(t) / t.m)}/мес</div>
-      </div>`).join('');
+        <div class="pm">${t.old && devs === S.base ? `<s>${rub(t.old)}</s> · ` : ''}${rub2(price(t) / t.m)} / мес</div>
+      </div>`;
+    }).join('');
     document.querySelectorAll('.plan').forEach(p => p.onclick = () => { sel = p.dataset.k; haptic(); drawPlans(); });
     const t = T.find(x => x.k === sel);
+    const from = Math.max(now, S.exp);
     $('devN').textContent = devs;
-    $('devHint').textContent = devs > S.base ? `+${S.dpm} ₽/мес за каждое сверх ${S.base}` : `${S.base} в базе`;
-    $('total').textContent = rub(price(t));
-    $('buyBtn').textContent = `Оплатить ${rub(price(t))}`;
+    $('devTitle').textContent = `Устройства: ${devs} шт.`;
+    $('devHint').textContent = `${S.base} в базе · +${S.dpm} ₽/мес за дополнительный слот`;
+    $('sumName').textContent = `Тариф «${monthsName(t.m)}»`;
+    $('sumBase').textContent = rub(t.p);
+    $('sumDevRow').hidden = devs === S.base;
+    $('sumDev').textContent = '+' + rub(extra(t));
+    $('sumTill').textContent = dateRu(from + t.m * 30 * 86400);
+    $('sumTotal').textContent = rub(price(t));
+    const need = price(t) - S.bal;
+    $('buyText').textContent = need > 0 && S.bal > 0 ? `Пополнить ${rub(need)} и оплатить` : need > 0 ? `Оплатить ${rub(price(t))}` : `Оплатить с баланса ${rub(price(t))}`;
   };
   $('devMinus').onclick = () => { if (devs > S.base) { devs--; haptic(); drawPlans(); } };
   $('devPlus').onclick = () => { if (devs < S.maxd) { devs++; haptic(); drawPlans(); } };
   $('buyBtn').onclick = () => go(`buy_${sel}${devs > S.base ? '-' + devs : ''}`);
   drawPlans();
 
-  // ----- баланс -----
-  let amt = AMOUNTS[Math.min(1, AMOUNTS.length - 1)];
+  // ---------- баланс ----------
+  let amt = AMOUNTS[Math.min(1, AMOUNTS.length - 1)] || 300;
+  document.querySelectorAll('.method').forEach(m => m.onclick = () => {
+    document.querySelectorAll('.method').forEach(x => x.classList.toggle('on', x === m)); haptic();
+  });
   const drawAmounts = () => {
     $('amounts').innerHTML = AMOUNTS.map(a => `<div class="amt ${a === amt ? 'on' : ''}" data-a="${a}">${rub(a)}</div>`).join('');
-    document.querySelectorAll('.amt').forEach(e => e.onclick = () => { amt = +e.dataset.a; haptic(); drawAmounts(); });
-    $('topupBtn').textContent = `Пополнить на ${rub(amt)}`;
+    document.querySelectorAll('.amt').forEach(e => e.onclick = () => { amt = +e.dataset.a; $('amtInput').value = amt; haptic(); drawAmounts(); });
   };
-  $('topupBtn').onclick = () => go('topup_' + amt);
+  $('amtInput').value = amt;
+  $('amtInput').oninput = e => {
+    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6);
+    amt = +e.target.value || 0; drawAmounts();
+  };
+  $('topupBtn').onclick = () => {
+    if (amt < 50 || amt > 50000) { toast('Сумма от 50 до 50 000 ₽'); return; }
+    go('topup_' + amt);
+  };
   drawAmounts();
+  $('promoBtn').onclick = () => {
+    const code = $('promoInput').value.trim().replace(/[^\w-]/g, '');
+    if (!code) { toast('Введите промокод'); return; }
+    go('promo_' + code);
+  };
+  $('histCount').textContent = `${HIST.length} ${recWord(HIST.length)}`;
+  if (HIST.length) {
+    $('histList').innerHTML = HIST.map(([ts, a]) => `<div class="hist"><div><b>Пополнение баланса</b><span>${new Date(ts * 1000).toLocaleString('ru-RU', {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'})}</span></div><span class="a">+${rub(a)}</span></div>`).join('');
+    $('histAll').hidden = false;
+    $('histAll').onclick = () => go('hist');
+  }
 
-  // ----- бонусы -----
+  // ---------- бонусы ----------
   const refLink = S.rc ? `https://t.me/${S.bot}?start=ref_${S.rc}` : '';
-  $('refPct').textContent = $('refPct2').textContent = S.rp + '%';
+  $('refLead').textContent = `Приглашайте друзей и получайте ${S.rp}% дохода`;
+  $('refHow').textContent = `С каждого пополнения приглашённого друга вам на баланс автоматически приходит ${S.rp}%. Балансом можно оплачивать подписку или вывести деньги через поддержку.`;
   $('refN').textContent = S.rn;
-  $('refLink').textContent = refLink || 'Ссылка появится после первого входа в бота';
+  $('refPct').textContent = $('pRate').textContent = S.rp + '%';
+  $('refEarned').textContent = rub(S.re);
+  $('refLink').textContent = refLink || 'Появится после первого входа в бота';
   $('copyRef').onclick = async () => {
     if (!refLink) return;
-    try { await navigator.clipboard.writeText(refLink); toast('Ссылка скопирована'); } catch (e) { toast('Скопируйте ссылку вручную'); }
+    try { await navigator.clipboard.writeText(refLink); toast('Ссылка скопирована'); haptic(); } catch (e) { toast('Скопируйте ссылку вручную'); }
   };
   $('shareRef').onclick = () => {
     if (!refLink) return;
-    open(`https://t.me/share/url?url=${encodeURIComponent(refLink)}&text=${encodeURIComponent('Быстрый VPN без ограничений — попробуй бесплатно 👇')}`);
+    openTg(`https://t.me/share/url?url=${encodeURIComponent(refLink)}&text=${encodeURIComponent('Быстрый VPN без ограничений — попробуй бесплатно 👇')}`);
   };
 
-  // ----- профиль -----
-  const sw = $('autoSw');
-  sw.classList.toggle('on', S.auto);
-  sw.onclick = () => go(S.auto ? 'auto_off' : 'auto_on');
-  $('faqDev').textContent = `В тариф входит ${S.base} устройства. Можно добавить до ${S.maxd} при оплате (+${S.dpm} ₽/мес за каждое).`;
-  $('supportBtn').onclick = () => open(S.sup ? `https://t.me/${S.sup}` : `https://t.me/${S.bot}`);
-  $('docs').innerHTML = '<a href="docs.html#offer">Оферта</a><a href="docs.html#privacy">Конфиденциальность</a><a href="docs.html#rules">Правила</a>';
+  // ---------- профиль ----------
+  $('pid').textContent = S.uid || (u ? u.id : '—');
+  $('autoBtn').textContent = S.auto ? 'Вкл' : 'Выкл';
+  $('autoBtn').classList.toggle('on', S.auto);
+  $('autoBtn').onclick = () => go(S.auto ? 'auto_off' : 'auto_on');
+  $('faqDev').textContent = `В тариф входит ${S.base} устройства. При оплате можно добавить до ${S.maxd} (+${S.dpm} ₽/мес за каждое).`;
+  $('supTg').onclick = () => openTg(supportUrl());
+  // обращение: текст копируем и открываем чат поддержки — останется вставить и отправить
+  $('supSend').onclick = async () => {
+    const topic = $('supTopic').value.trim(), text = $('supText').value.trim();
+    if (!text) { toast('Опишите задачу'); return; }
+    const msg = (topic ? `Тема: ${topic}\n` : '') + text + (S.uid ? `\nID: ${S.uid}` : '');
+    try { await navigator.clipboard.writeText(msg); toast('Текст скопирован — вставьте в чат'); } catch (e) { toast('Откроем чат поддержки'); }
+    setTimeout(() => openTg(supportUrl()), 700);
+  };
 </script>
 </body>
 </html>
