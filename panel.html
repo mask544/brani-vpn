@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Брани VPN — панель</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#04161a;--bg2:#08262a;--card:#0b2a2d;--card2:#0f3437;--line:rgba(120,255,210,.14);--mint:#4dffc3;--mint2:#1fd6a0;
+    --txt:#eafff7;--mut:#8fb8ad;--warn:#ffcf5a;--bad:#ff6b7a}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{background:var(--bg)}
+  body{font-family:Manrope,system-ui,sans-serif;color:var(--txt);min-height:100vh;
+    background:radial-gradient(110% 45% at 100% 0%,#0c5446 0%,transparent 60%),linear-gradient(180deg,var(--bg),var(--bg2))}
+  .wrap{max-width:480px;margin:0 auto;padding:14px 16px 96px}
+  .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .brand{display:flex;align-items:center;gap:10px;font-family:Unbounded,sans-serif;font-weight:700;font-size:15px;letter-spacing:.5px}
+  .logo{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#0a2a2c;
+    border:2px solid var(--mint);box-shadow:0 0 14px rgba(77,255,195,.4);font-size:17px}
+  .who{font-size:13px;color:var(--mut);text-align:right}
+  .who b{display:block;color:var(--txt);font-size:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+  .label{font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut);margin-bottom:8px;
+    display:flex;justify-content:space-between;align-items:center}
+  .big{font-family:Unbounded,sans-serif;font-weight:700;font-size:38px;text-align:center;margin:4px 0 14px}
+  .row{display:flex;gap:10px}
+  .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:13px 12px;
+    font:700 14px Manrope,sans-serif;cursor:pointer;color:var(--txt);background:var(--card2);border:1px solid var(--line)}
+  .btn.main{background:linear-gradient(90deg,var(--mint2),var(--mint));color:#04261f;border:0;box-shadow:0 6px 22px rgba(77,255,195,.25)}
+  .btn:active{transform:scale(.98)}
+  .item{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:var(--card2);border:1px solid var(--line);cursor:pointer}
+  .item .ic{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(77,255,195,.12);font-size:19px}
+  .item .t{flex:1}.item .t b{display:block;font-size:14.5px}.item .t span{font-size:12px;color:var(--mut)}
+  .item .go{color:var(--mint);font-size:20px}
+  .chip{font-size:11px;font-weight:800;padding:4px 9px;border-radius:20px;background:rgba(77,255,195,.14);color:var(--mint);letter-spacing:.3px;text-transform:none}
+  .chip.warn{background:rgba(255,207,90,.14);color:var(--warn)}.chip.bad{background:rgba(255,107,122,.14);color:var(--bad)}
+  .title{font-family:Unbounded,sans-serif;font-weight:700;font-size:19px;margin:2px 0 10px}
+  .kv{display:flex;justify-content:space-between;font-size:14px;padding:7px 0;border-bottom:1px solid var(--line)}
+  .kv:last-child{border:0}.kv span{color:var(--mut)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .plan{position:relative;padding:14px;border-radius:16px;background:var(--card2);border:1.5px solid var(--line);cursor:pointer}
+  .plan.on{border-color:var(--mint);box-shadow:0 0 0 1px var(--mint),0 0 18px rgba(77,255,195,.2)}
+  .plan .n{font-size:13px;color:var(--mut)}.plan .p{font-family:Unbounded,sans-serif;font-weight:700;font-size:21px;margin:4px 0 2px}
+  .plan .pm{font-size:12px;color:var(--mut)}.plan s{font-size:12px;color:var(--mut)}
+  .plan .tag{position:absolute;top:-9px;right:10px;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:10px;background:var(--mint);color:#04261f}
+  .step{display:flex;align-items:center;gap:12px}
+  .step button{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:20px;cursor:pointer}
+  .step b{min-width:20px;text-align:center;font-size:17px}
+  .total{display:flex;justify-content:space-between;align-items:center;font-size:15px;margin:12px 0}
+  .total b{font-family:Unbounded,sans-serif;font-size:22px}
+  .amounts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .amt{padding:12px 6px;text-align:center;border-radius:12px;background:var(--card2);border:1.5px solid var(--line);font-weight:700;cursor:pointer}
+  .amt.on{border-color:var(--mint);color:var(--mint)}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;margin:8px 0 12px}
+  .stats div{padding:12px;border-radius:14px;background:var(--card2)}.stats b{display:block;font-family:Unbounded,sans-serif;font-size:20px}
+  .stats span{font-size:12px;color:var(--mut)}
+  .link{font:600 12.5px ui-monospace,Menlo,monospace;padding:12px;border-radius:12px;background:#061c1f;border:1px dashed var(--line);word-break:break-all;margin-bottom:10px}
+  .hint{font-size:12.5px;color:var(--mut);line-height:1.45}
+  .switch{width:46px;height:28px;border-radius:20px;background:#244;position:relative;cursor:pointer;transition:background .2s;flex:none}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+  .switch.on{background:var(--mint2)}.switch.on::after{left:21px}
+  details{border-bottom:1px solid var(--line);padding:12px 0}details:last-child{border:0}
+  summary{font-weight:700;font-size:14px;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+  summary::after{content:"+";color:var(--mint)}details[open] summary::after{content:"–"}
+  details p{font-size:13px;color:var(--mut);margin-top:8px;line-height:1.5}
+  .docs a{color:var(--mut);font-size:12.5px;margin-right:12px}
+  nav{position:fixed;left:0;right:0;bottom:0;background:rgba(4,22,26,.96);border-top:1px solid var(--line);backdrop-filter:blur(10px);
+    padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+  nav .in{max-width:480px;margin:0 auto;display:flex}
+  nav button{flex:1;background:none;border:0;color:var(--mut);font:700 11px Manrope,sans-serif;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0}
+  nav button i{font-style:normal;font-size:20px;filter:grayscale(1) opacity(.7)}
+  nav button.on{color:var(--mint)}nav button.on i{filter:none}
+  .page{display:none;animation:in .25s ease}.page.on{display:block}
+  @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--mint);color:#04261f;font-weight:800;font-size:13px;
+    padding:10px 16px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><div class="logo">B</div>БРАНИ VPN</div>
+    <div class="who"><b id="uname">—</b><span id="uid"></span></div>
+  </div>
+
+  <!-- ГЛАВНАЯ -->
+  <section class="page on" id="p-home">
+    <div class="card">
+      <div class="label">Баланс</div>
+      <div class="big" id="bal">0 ₽</div>
+      <div class="row">
+        <button class="btn main" data-tab="balance">＋ Пополнить</button>
+        <button class="btn" data-tab="tariffs">💳 Тарифы</button>
+      </div>
+    </div>
+    <div class="card" id="trialCard" hidden>
+      <div class="label">Пробный период <span class="chip">бесплатно</span></div>
+      <div class="title" id="trialTitle">2 дня бесплатно</div>
+      <p class="hint" style="margin-bottom:12px">Без привязки карты. Подключи VPN за минуту и проверь скорость.</p>
+      <button class="btn main" style="width:100%" id="trialBtn">🎁 Попробовать бесплатно</button>
+    </div>
+    <div class="card">
+      <div class="label">Подписка <span class="chip" id="subChip">нет</span></div>
+      <div class="title" id="subTitle">Подписки нет</div>
+      <div class="kv"><span>Действует до</span><b id="subTill">—</b></div>
+      <div class="kv"><span>Устройств</span><b id="subDev">—</b></div>
+      <div class="kv"><span>Трафик</span><b>♾ Безлимит</b></div>
+    </div>
+    <div class="item" id="connectBtn">
+      <div class="ic">🛸</div>
+      <div class="t"><b>Подключить устройство</b><span>Ссылка-подписка и инструкция</span></div>
+      <div class="go">›</div>
+    </div>
+  </section>
+
+  <!-- ТАРИФЫ -->
+  <section class="page" id="p-tariffs">
+    <div class="card">
+      <div class="label">Тарифы <span class="chip">♾ Безлимит</span></div>
+      <div class="title">Выберите период</div>
+      <div class="grid" id="plans"></div>
+    </div>
+    <div class="card">
+      <div class="label">Устройства</div>
+      <div class="step">
+        <button id="devMinus">−</button><b id="devN">2</b><button id="devPlus">＋</button>
+        <span class="hint" id="devHint"></span>
+      </div>
+      <div class="total"><span>Итого к оплате</span><b id="total">—</b></div>
+      <button class="btn main" style="width:100%" id="buyBtn">Оплатить</button>
+      <p class="hint" style="margin-top:10px">Оплата картой РФ, СБП, криптой или звёздами Telegram. Если на балансе хватает денег — спишем с баланса.</p>
+    </div>
+  </section>
+
+  <!-- БАЛАНС -->
+  <section class="page" id="p-balance">
+    <div class="card">
+      <div class="label">Текущий баланс</div>
+      <div class="big" id="bal2">0 ₽</div>
+      <div class="label">Сумма пополнения</div>
+      <div class="amounts" id="amounts"></div>
+      <button class="btn main" style="width:100%;margin-top:12px" id="topupBtn">Пополнить</button>
+      <p class="hint" style="margin-top:10px">Баланс тратится на подписку и устройства. Оплата картой РФ, через СБП, криптой или звёздами Telegram.</p>
+    </div>
+  </section>
+
+  <!-- БОНУСЫ -->
+  <section class="page" id="p-bonus">
+    <div class="card" style="text-align:center">
+      <div style="font-size:34px">🎁</div>
+      <div class="title">Партнёрская программа</div>
+      <p class="hint">Приглашай друзей и получай <b style="color:var(--mint)" id="refPct">25%</b> с каждого их пополнения на баланс.</p>
+      <div class="stats"><div><b id="refN">0</b><span>Приглашено</span></div><div><b id="refPct2">25%</b><span>Ставка</span></div></div>
+      <div class="link" id="refLink">—</div>
+      <div class="row">
+        <button class="btn" id="copyRef">📋 Копировать</button>
+        <button class="btn main" id="shareRef">📤 Поделиться</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ПРОФИЛЬ -->
+  <section class="page" id="p-profile">
+    <div class="card">
+      <div class="label">Аккаунт</div>
+      <div class="kv"><span>ID</span><b id="pid">—</b></div>
+      <div class="kv" style="align-items:center"><span>Автопродление</span><div class="switch" id="autoSw"></div></div>
+      <p class="hint" style="margin-top:6px">Списывает стоимость тарифа в день окончания подписки.</p>
+    </div>
+    <div class="card">
+      <div class="label">Поддержка 24/7</div>
+      <div class="item" id="supportBtn"><div class="ic">💬</div><div class="t"><b>Написать в поддержку</b><span>Ответим в течение нескольких минут</span></div><div class="go">›</div></div>
+    </div>
+    <div class="card">
+      <div class="label">Частые вопросы</div>
+      <details><summary>Какое приложение установить?</summary><p>iPhone и Mac — Happ или v2RayTun, Android — Happ или v2RayTun, Windows — Happ. Ссылка и подробная инструкция — в «Подключить устройство».</p></details>
+      <details><summary>Сколько устройств можно подключить?</summary><p id="faqDev">В тариф входит 2 устройства. Дополнительные можно добавить при оплате.</p></details>
+      <details><summary>Что делать, если VPN не работает?</summary><p>Обновите подписку в приложении и выберите другую страну. Если не помогло — напишите в поддержку.</p></details>
+      <details><summary>Как вернуть деньги?</summary><p>Напишите в поддержку или на почту из оферты — рассмотрим заявку до 5 рабочих дней.</p></details>
+    </div>
+    <div class="docs" id="docs"></div>
+  </section>
+</div>
+
+<nav><div class="in">
+  <button class="on" data-tab="home"><i>🏠</i>Главная</button>
+  <button data-tab="tariffs"><i>👑</i>Тарифы</button>
+  <button data-tab="balance"><i>💰</i>Баланс</button>
+  <button data-tab="bonus"><i>🎁</i>Бонусы</button>
+  <button data-tab="profile"><i>👤</i>Профиль</button>
+</div></nav>
+<div class="toast" id="toast"></div>
+
+<script>
+  const tg = window.Telegram && Telegram.WebApp;
+  if (tg) { tg.ready(); tg.expand(); tg.setHeaderColor && tg.setHeaderColor('#04161a'); tg.setBackgroundColor && tg.setBackgroundColor('#04161a'); }
+  const q = new URLSearchParams(location.search);
+  const num = (k, d) => { const s = q.get(k); const v = Number(s); return s !== null && s !== '' && Number.isFinite(v) ? v : d; };
+  const S = {
+    bot: (q.get('bot') || 'branivpnbot').replace(/[^\w]/g, ''),
+    sup: (q.get('sup') || '').replace(/[^\w]/g, ''),
+    bal: num('bal', 0), exp: num('exp', 0), plan: q.get('plan') || '', dev: num('dev', 2),
+    auto: q.get('auto') === '1', trial: q.get('trial') === '1', days: num('days', 2), tp: num('tp', 0),
+    rc: (q.get('rc') || '').replace(/[^\w-]/g, ''), rn: num('rn', 0), rp: num('rp', 25),
+    base: num('base', 2), maxd: num('maxd', 10), dpm: num('dpm', 50), uid: (q.get('uid') || '').replace(/\D/g, ''),
+  };
+  // тарифы приходят из бота: «1m:249,6m:1190:1494,12m:1990:2989»
+  const T = (q.get('t') || '1m:249,6m:1190:1494,12m:1990:2989').split(',').map(s => {
+    const [k, p, old] = s.split(':'); const m = parseInt(k, 10);
+    return {k: String(k).replace(/[^\w]/g, ''), m, p: +p, old: old ? +old : null};
+  }).filter(t => t.m > 0 && t.p > 0).sort((a, b) => a.m - b.m);
+  const AMOUNTS = (q.get('am') || '100,300,500,1000,2000').split(',').map(Number).filter(n => n > 0);
+
+  const rub = n => Math.round(n).toLocaleString('ru-RU') + ' ₽';
+  const $ = id => document.getElementById(id);
+  const daysWord = n => { const a = n % 100, b = n % 10; return b === 1 && a !== 11 ? 'день' : b >= 2 && b <= 4 && (a < 12 || a > 14) ? 'дня' : 'дней'; };
+  const monthsName = m => m === 1 ? '1 месяц' : m === 12 ? '1 год' : `${m} ${m < 5 ? 'месяца' : 'месяцев'}`;
+  const haptic = () => tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred('light');
+  const toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('on'); setTimeout(() => e.classList.remove('on'), 1600); };
+  const open = url => (tg && tg.openTelegramLink ? tg.openTelegramLink(url) : (location.href = url));
+
+  // действие = переход в бота с командой /start <arg>: бот сам выставит счёт, покажет ключ и т. д.
+  const go = arg => {
+    haptic();
+    const link = `https://t.me/${S.bot}?start=${arg}`;
+    if (tg && tg.initData) { tg.openTelegramLink(link); tg.close(); } else { location.href = link; }
+  };
+
+  // ----- вкладки -----
+  const tab = name => {
+    document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'p-' + name));
+    document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+    window.scrollTo(0, 0); haptic();
+  };
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => tab(b.dataset.tab));
+
+  // ----- шапка -----
+  const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+  $('uname').textContent = u ? (u.first_name || u.username || 'Профиль') : 'Профиль';
+  if (u && u.username) $('uid').textContent = '@' + u.username;
+  $('pid').textContent = S.uid || (u ? u.id : '—');
+
+  // ----- главная -----
+  $('bal').textContent = $('bal2').textContent = rub(S.bal);
+  const now = Date.now() / 1000, active = S.exp > now;
+  if (S.trial) {
+    $('trialCard').hidden = false;
+    const offer = `${S.days} ${daysWord(S.days)} ` + (S.tp > 0 ? `за ${rub(S.tp)}` : 'бесплатно');
+    $('trialTitle').textContent = offer;
+    $('trialBtn').textContent = '🎁 Попробовать ' + offer;
+    $('trialBtn').onclick = () => go('trial');
+  }
+  const till = new Date(S.exp * 1000);
+  if (active) {
+    const left = Math.ceil((S.exp - now) / 86400);
+    $('subChip').textContent = left <= 2 ? 'скоро закончится' : 'активна';
+    if (left <= 2) $('subChip').classList.add('warn');
+    const t = T.find(x => x.k === S.plan);
+    $('subTitle').textContent = S.plan === 'trial' ? 'Пробная подписка' : t ? `Подписка · ${monthsName(t.m)}` : 'Подписка активна';
+    $('subTill').textContent = till.toLocaleDateString('ru-RU') + ` (${left} ${daysWord(left)})`;
+    $('subDev').textContent = `до ${S.dev}`;
+  } else if (S.exp) {
+    $('subChip').textContent = 'закончилась'; $('subChip').classList.add('bad');
+    $('subTitle').textContent = 'Подписка закончилась';
+    $('subTill').textContent = till.toLocaleDateString('ru-RU');
+  }
+  $('connectBtn').onclick = () => active ? go('key') : (S.trial ? go('trial') : tab('tariffs'));
+  if (!active) $('connectBtn').querySelector('span').textContent = S.trial ? 'Сначала включите пробный период' : 'Сначала выберите тариф';
+
+  // ----- тарифы -----
+  let sel = (T.find(t => t.m === 6) || T[0]).k, devs = S.base;
+  const best = T.reduce((a, b) => (b.p / b.m < a.p / a.m ? b : a), T[0]);
+  const price = t => t.p + (devs - S.base) * S.dpm * t.m;
+  const drawPlans = () => {
+    $('plans').innerHTML = T.map(t => `
+      <div class="plan ${t.k === sel ? 'on' : ''}" data-k="${t.k}">
+        ${t.k === best.k ? '<div class="tag">Лучшая цена</div>' : t.m === 6 ? '<div class="tag">Популярный</div>' : ''}
+        <div class="n">${monthsName(t.m)}</div>
+        <div class="p">${rub(price(t))}</div>
+        <div class="pm">${t.old && devs === S.base ? `<s>${rub(t.old)}</s> · ` : ''}${rub(price(t) / t.m)}/мес</div>
+      </div>`).join('');
+    document.querySelectorAll('.plan').forEach(p => p.onclick = () => { sel = p.dataset.k; haptic(); drawPlans(); });
+    const t = T.find(x => x.k === sel);
+    $('devN').textContent = devs;
+    $('devHint').textContent = devs > S.base ? `+${S.dpm} ₽/мес за каждое сверх ${S.base}` : `${S.base} в базе`;
+    $('total').textContent = rub(price(t));
+    $('buyBtn').textContent = `Оплатить ${rub(price(t))}`;
+  };
+  $('devMinus').onclick = () => { if (devs > S.base) { devs--; haptic(); drawPlans(); } };
+  $('devPlus').onclick = () => { if (devs < S.maxd) { devs++; haptic(); drawPlans(); } };
+  $('buyBtn').onclick = () => go(`buy_${sel}${devs > S.base ? '-' + devs : ''}`);
+  drawPlans();
+
+  // ----- баланс -----
+  let amt = AMOUNTS[Math.min(1, AMOUNTS.length - 1)];
+  const drawAmounts = () => {
+    $('amounts').innerHTML = AMOUNTS.map(a => `<div class="amt ${a === amt ? 'on' : ''}" data-a="${a}">${rub(a)}</div>`).join('');
+    document.querySelectorAll('.amt').forEach(e => e.onclick = () => { amt = +e.dataset.a; haptic(); drawAmounts(); });
+    $('topupBtn').textContent = `Пополнить на ${rub(amt)}`;
+  };
+  $('topupBtn').onclick = () => go('topup_' + amt);
+  drawAmounts();
+
+  // ----- бонусы -----
+  const refLink = S.rc ? `https://t.me/${S.bot}?start=ref_${S.rc}` : '';
+  $('refPct').textContent = $('refPct2').textContent = S.rp + '%';
+  $('refN').textContent = S.rn;
+  $('refLink').textContent = refLink || 'Ссылка появится после первого входа в бота';
+  $('copyRef').onclick = async () => {
+    if (!refLink) return;
+    try { await navigator.clipboard.writeText(refLink); toast('Ссылка скопирована'); } catch (e) { toast('Скопируйте ссылку вручную'); }
+  };
+  $('shareRef').onclick = () => {
+    if (!refLink) return;
+    open(`https://t.me/share/url?url=${encodeURIComponent(refLink)}&text=${encodeURIComponent('Быстрый VPN без ограничений — попробуй бесплатно 👇')}`);
+  };
+
+  // ----- профиль -----
+  const sw = $('autoSw');
+  sw.classList.toggle('on', S.auto);
+  sw.onclick = () => go(S.auto ? 'auto_off' : 'auto_on');
+  $('faqDev').textContent = `В тариф входит ${S.base} устройства. Можно добавить до ${S.maxd} при оплате (+${S.dpm} ₽/мес за каждое).`;
+  $('supportBtn').onclick = () => open(S.sup ? `https://t.me/${S.sup}` : `https://t.me/${S.bot}`);
+  $('docs').innerHTML = '<a href="docs.html#offer">Оферта</a><a href="docs.html#privacy">Конфиденциальность</a><a href="docs.html#rules">Правила</a>';
+</script>
+</body>
+</html>
