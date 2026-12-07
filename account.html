@@ -88,13 +88,11 @@
 
   <div class="card">
     <div class="row"><span>Тариф для продления</span><b id="tariff"></b></div>
-    <div class="row"><span>Автопродление</span><b id="auto"></b></div>
     <div class="row"><span>Устройств</span><b id="dev"></b></div>
   </div>
 
   <button class="btn" id="key">🔑 Получить ключ в чат</button>
   <button class="btn sec" id="renew">Продлить / сменить тариф</button>
-  <button class="btn warn" id="autobtn"></button>
 
   <h2>Как подключить</h2>
   <div class="card" style="margin-top:10px">
@@ -122,7 +120,7 @@
   const sup = (q.get('sup') || '').replace('@', '');
   const exp = +(q.get('exp') || 0) * 1000;
   const start = +(q.get('start') || 0) * 1000;
-  const auto = q.get('auto') === '1', canAuto = q.get('card') === '1';
+  
   const T = {'12m':'12 мес — 1 990 ₽','6m':'6 мес — 1 190 ₽','1m':'1 мес — 249 ₽'};
   const tariff = q.get('tariff') || '6m';
   const now = Date.now();
@@ -147,7 +145,6 @@
     document.getElementById('key').style.display = exp ? '' : 'none';
   }
   document.getElementById('tariff').textContent = T[tariff] || tariff;
-  document.getElementById('auto').textContent = auto && canAuto ? 'включено' : 'выключено';
   document.getElementById('dev').textContent = 'до ' + (q.get('dev') || 2);
 
   const go = path => {
@@ -157,15 +154,6 @@
   document.getElementById('key').onclick = () => go('key');
   document.getElementById('renew').onclick = () => {
     location.href = `index.html?trial=${exp ? 0 : 1}&tariff=${tariff}&bot=${bot}`;
-  };
-  const ab = document.getElementById('autobtn');
-  if (!canAuto) ab.style.display = 'none';
-  ab.textContent = auto ? 'Отменить автопродление' : 'Включить автопродление';
-  if (!auto) ab.className = 'btn sec';
-  ab.onclick = () => {
-    const doIt = () => go(auto ? 'auto_off' : 'auto_on');
-    if (auto && tg && tg.showConfirm) tg.showConfirm('Отменить автопродление? VPN отключится в конце оплаченного срока.', ok => ok && doIt());
-    else doIt();
   };
   document.getElementById('sup').onclick = () => {
     if (!sup) return;

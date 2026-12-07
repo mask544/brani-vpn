@@ -226,8 +226,7 @@
         <div class="kv" id="sumDevRow" hidden><span>Доп. устройства</span><b class="plus" id="sumDev">—</b></div>
         <div class="kv"><span>Доступ будет до</span><b class="mono" id="sumTill">—</b></div>
         <hr>
-        <div class="tot" style="padding-bottom:4px"><span>Итого к оплате</span><b class="mono" id="sumTotal">—</b></div>
-        <div class="kv" style="padding-bottom:12px"><span>Автопродление с баланса</span><span class="chk" id="autoChk"><svg><use href="#i-check"/></svg></span></div>
+        <div class="tot"><span>Итого к оплате</span><b class="mono" id="sumTotal">—</b></div>
         <button class="btn g" id="buyBtn"><svg><use href="#i-check"/></svg><span id="buyText">Оплатить</span></button>
       </div>
       <p class="sub center" style="margin-top:10px;font-size:11.5px">Карта РФ, СБП, крипта или звёзды Telegram. Если хватает баланса — спишем с баланса.</p>
@@ -292,10 +291,6 @@
       <div class="cap">Аккаунт Брани</div>
       <div class="kv" style="margin-top:6px"><span>ID аккаунта</span><b class="mono" id="pid">—</b></div>
       <div class="kv"><span>Ставка партнёра</span><span class="chip" id="pRate">25%</span></div>
-      <div class="inner" style="display:flex;align-items:center;gap:12px;margin-top:8px">
-        <div style="flex:1"><b>Автопродление</b><div class="sub" style="font-size:11.5px">Списывает стоимость тарифа в день окончания</div></div>
-        <button class="switchbtn" id="autoBtn">Выкл</button>
-      </div>
     </div>
 
     <div class="card">
@@ -345,7 +340,7 @@
   const word = (k, d) => (q.get(k) || d).replace(/[^\w-]/g, '');
   const S = {
     bot: word('bot', 'branivpnbot'), sup: word('sup', ''), uid: (q.get('uid') || '').replace(/\D/g, ''),
-    bal: num('bal', 0), exp: num('exp', 0), plan: word('plan', ''), dev: num('dev', 2), auto: q.get('auto') === '1',
+    bal: num('bal', 0), exp: num('exp', 0), plan: word('plan', ''), dev: num('dev', 2),
     trial: q.get('trial') === '1', days: num('days', 2), tp: num('tp', 0), rc: word('rc', ''), rn: num('rn', 0), rp: num('rp', 25),
     re: num('re', 0), base: num('base', 2), maxd: num('maxd', 10), dpm: num('dpm', 30),
   };
@@ -424,7 +419,7 @@
   $('connectBtn').onclick = () => active ? go('key') : (S.trial ? go('trial') : tab('tariffs'));
 
   // ---------- тарифы ----------
-  let sel = (T.find(t => t.m === 6) || T[0]).k, devs = S.base, autoOn = true;  // как у VAIREN: галочка автопродления стоит по умолчанию
+  let sel = (T.find(t => t.m === 6) || T[0]).k, devs = S.base;
   const best = T.reduce((a, b) => (b.p / b.m < a.p / a.m ? b : a), T[0]);
   const extra = t => (devs - S.base) * S.dpm * t.m;
   const price = t => t.p + extra(t);
@@ -452,13 +447,10 @@
     $('sumTotal').textContent = rub(price(t));
     const need = price(t) - S.bal;
     $('buyText').textContent = need > 0 ? `Пополнить баланс (+${rub(need)})` : `Оплатить с баланса ${rub(price(t))}`;
-    $('autoChk').classList.toggle('on', autoOn);
   };
   $('devMinus').onclick = () => { if (devs > S.base) { devs--; haptic(); drawPlans(); } };
   $('devPlus').onclick = () => { if (devs < S.maxd) { devs++; haptic(); drawPlans(); } };
-  $('autoChk').onclick = () => { autoOn = !autoOn; haptic(); drawPlans(); };
-  // _a1/_a0 — включить/выключить автопродление вместе с покупкой
-  $('buyBtn').onclick = () => go(`buy_${sel}${devs > S.base ? '-' + devs : ''}_a${autoOn ? 1 : 0}`);
+  $('buyBtn').onclick = () => go(`buy_${sel}${devs > S.base ? '-' + devs : ''}`);
   drawPlans();
 
   // ---------- баланс ----------
@@ -511,9 +503,6 @@
 
   // ---------- профиль ----------
   $('pid').textContent = S.uid || (u ? u.id : '—');
-  $('autoBtn').textContent = S.auto ? 'Вкл' : 'Выкл';
-  $('autoBtn').classList.toggle('on', S.auto);
-  $('autoBtn').onclick = () => go(S.auto ? 'auto_off' : 'auto_on');
   $('faqDev').textContent = `В тариф входит ${S.base} устройства. При оплате можно добавить до ${S.maxd} (+${S.dpm} ₽/мес за каждое).`;
   $('supTg').onclick = () => openTg(supportUrl());
   // обращение: текст копируем и открываем чат поддержки — останется вставить и отправить
