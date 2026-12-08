@@ -344,7 +344,7 @@
     trial: q.get('trial') === '1', days: num('days', 2), tp: num('tp', 0), rc: word('rc', ''), rn: num('rn', 0), rp: num('rp', 25),
     re: num('re', 0), base: num('base', 2), maxd: num('maxd', 10), dpm: num('dpm', 30),
   };
-  const T = (q.get('t') || '1m:249,6m:1190:1494,12m:1990:2989').split(',').map(s => {
+  const T = (q.get('t') || '1m:189,6m:899:1134,12m:1490:2268').split(',').map(s => {
     const [k, p, old] = s.split(':'); return {k: String(k).replace(/[^\w]/g, ''), m: parseInt(k, 10), p: +p, old: old ? +old : null};
   }).filter(t => t.m > 0 && t.p > 0).sort((a, b) => a.m - b.m);
   const AMOUNTS = (q.get('am') || '100,300,500,1000,2000').split(',').map(Number).filter(n => n > 0).slice(0, 4);

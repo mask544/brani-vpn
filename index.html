@@ -164,9 +164,9 @@
   const TRIAL_DAYS = +(q.get('days') || 2), TRIAL_PRICE = +(q.get('tp') ?? 0);
   const FREE = TRIAL_PRICE <= 0;
   const T = [
-    {k:'12m', m:12, p:1990, old:2989, label:'12 месяцев'},
-    {k:'6m',  m:6,  p:1190, old:1494, label:'6 месяцев', hit:'Выбор большинства'},
-    {k:'1m',  m:1,  p:249,  old:null, label:'1 месяц'},
+    {k:'12m', m:12, p:1490, old:2268, label:'12 месяцев'},
+    {k:'6m',  m:6,  p:899,  old:1134, label:'6 месяцев', hit:'Выбор большинства'},
+    {k:'1m',  m:1,  p:189,  old:null, label:'1 месяц'},
   ];
   let sel = q.get('tariff') || '6m';
   const rub = n => n.toLocaleString('ru-RU') + ' ₽';
